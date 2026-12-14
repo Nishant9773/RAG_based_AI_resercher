@@ -1,6 +1,9 @@
 import { createClient } from "@/lib/supabase";
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+// Static export: the API is served by the same Worker under /api.
+// Set NEXT_PUBLIC_API_URL only when calling a different origin (e.g. local dev
+// against `pywrangler dev` while running `next dev`).
+const API_URL = process.env.NEXT_PUBLIC_API_URL || "/api";
 
 export interface DocumentItem {
   id: string;
@@ -87,6 +90,16 @@ export async function getAuthHeaders(): Promise<Record<string, string>> {
   };
 }
 
+async function readError(res: Response): Promise<string> {
+  const errText = await res.text();
+  try {
+    const parsed = JSON.parse(errText);
+    return parsed.detail || errText;
+  } catch {
+    return errText;
+  }
+}
+
 async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const authHeaders = await getAuthHeaders();
   const res = await fetch(`${API_URL}${path}`, {
@@ -97,14 +110,7 @@ async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
     },
   });
   if (!res.ok) {
-    const errText = await res.text();
-    let detail = errText;
-    try {
-      const parsed = JSON.parse(errText);
-      detail = parsed.detail || errText;
-    } catch {
-      // ignore
-    }
+    const detail = await readError(res);
     throw new Error(detail || `Request failed (${res.status})`);
   }
   if (res.status === 204) {
@@ -130,8 +136,18 @@ export const api = {
   deleteDocument: (id: string) =>
     apiFetch<void>(`/documents/${id}`, { method: "DELETE" }),
 
-  getDocumentFileUrl: (id: string) =>
-    apiFetch<{ url: string }>(`/documents/${id}/file`),
+  /** Fetch the PDF bytes with auth headers and hand back an object URL. */
+  getDocumentFile: async (id: string): Promise<Blob> => {
+    const authHeaders = await getAuthHeaders();
+    const res = await fetch(`${API_URL}/documents/${id}/file`, {
+      headers: authHeaders,
+    });
+    if (!res.ok) {
+      const detail = await readError(res);
+      throw new Error(detail || `Request failed (${res.status})`);
+    }
+    return res.blob();
+  },
 
   generateSummary: (
     id: string,

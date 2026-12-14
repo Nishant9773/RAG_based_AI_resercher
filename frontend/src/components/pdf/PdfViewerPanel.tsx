@@ -36,13 +36,17 @@ export default function PdfViewerPanel({
 
   useEffect(() => {
     let cancelled = false;
+    let objectUrl: string | null = null;
     setLoading(true);
     setError(null);
+    setFileUrl(null);
 
     api
-      .getDocumentFileUrl(docId)
-      .then((res) => {
-        if (!cancelled) setFileUrl(res.url);
+      .getDocumentFile(docId)
+      .then((blob) => {
+        if (cancelled) return;
+        objectUrl = URL.createObjectURL(blob);
+        setFileUrl(objectUrl);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -55,6 +59,7 @@ export default function PdfViewerPanel({
 
     return () => {
       cancelled = true;
+      if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
   }, [docId]);
 

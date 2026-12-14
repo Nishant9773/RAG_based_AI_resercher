@@ -1,0 +1,28 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": ["AGENTS.md"],
+  "watcher": {
+    "ignore": [
+      ".venv/",
+      "**/.venv/**",
+      "backend/.venv/",
+      ".venv-workers/",
+      ".venv-workers/**",
+      "frontend/node_modules/",
+      "node_modules/",
+      "python_modules/",
+      "frontend/.next/",
+      "frontend/out/",
+      "**/__pycache__/",
+      "**/*.pyc",
+      ".pytest_cache/",
+      "*.egg-info/"
+    ]
+  },
+  "permissions": [
+    { "action": "read", "resource": "*.env", "effect": "deny" },
+    { "action": "read", "resource": "*.env.*", "effect": "deny" },
+    { "action": "read", "resource": "*.dev.vars", "effect": "deny" },
+    { "action": "read", "resource": "*.env.example", "effect": "allow" }
+  ]
+}

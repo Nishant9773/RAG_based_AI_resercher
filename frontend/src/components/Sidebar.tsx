@@ -17,10 +17,11 @@ import {
 } from "lucide-react";
 import { api, ConversationItem } from "@/lib/api";
 import { createClient } from "@/lib/supabase";
+import { normalizePath } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 
 export function Sidebar() {
-  const pathname = usePathname();
+  const pathname = normalizePath(usePathname());
   const router = useRouter();
   const searchParams = useSearchParams();
   const activeConvId = searchParams.get("c");

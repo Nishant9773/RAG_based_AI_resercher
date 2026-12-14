@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { AuthGuard } from "@/components/AuthGuard";
 import { Sidebar } from "@/components/Sidebar";
 import "./globals.css";
 
@@ -18,12 +19,14 @@ export default function RootLayout({
     <html lang="en">
       <body className="font-sans antialiased bg-slate-50 text-slate-900">
         <div className="flex h-screen w-screen overflow-hidden">
-          <Suspense fallback={null}>
-            <Sidebar />
-          </Suspense>
-          <main className="flex-1 min-w-0 h-screen overflow-y-auto">
-            {children}
-          </main>
+          <AuthGuard>
+            <Suspense fallback={null}>
+              <Sidebar />
+            </Suspense>
+            <main className="flex-1 min-w-0 h-screen overflow-y-auto">
+              {children}
+            </main>
+          </AuthGuard>
         </div>
       </body>
     </html>

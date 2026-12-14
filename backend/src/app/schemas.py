@@ -28,10 +28,6 @@ class DocumentOut(BaseModel):
     created_at: datetime
 
 
-class DocumentSignedUrlOut(BaseModel):
-    url: str
-
-
 # --- Summaries ---
 SummaryKind = Literal["summary", "findings", "limitations", "methodology"]
 

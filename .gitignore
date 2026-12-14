@@ -1,8 +1,16 @@
 .env
-.env.local
+.env.*
+.dev.vars
+.dev.vars.*
+!**/.env.example
 backend/.venv/
+.venv*/
 __pycache__/
 *.pyc
 .pytest_cache/
+python_modules/
+pylock.toml
 frontend/node_modules/
 frontend/.next/
+frontend/out/
+.wrangler/
